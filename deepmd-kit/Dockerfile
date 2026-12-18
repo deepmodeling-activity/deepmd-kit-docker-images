@@ -12,6 +12,9 @@ LABEL maintainer="Jinzhe Zeng <jinzhe.zeng@ustc.edu.cn>" \
 ARG VARIANT
 ARG VERSION
 ARG CUDA_VERSION
+# Minimum compute capability overridden during GPU-less container builds
+# because libcudnn >=9.26 requires cuda-arch >=7.5 (Turing+).
+ARG CUDA_ARCH=7.5
 ARG INSTALLER_PARTS=0
 ARG TINI_VERSION=v0.19.0
 
@@ -52,7 +55,7 @@ RUN if [ "${VARIANT}" = "cpu" ] ; then \
       done ; \
     fi && \
     if [ -n "${CUDA_VERSION}" ]; then \
-      CONDA_OVERRIDE_CUDA="${CUDA_VERSION}" /bin/bash /tmp/installer.sh -b -p "${DEEPMD_DIR}" ; \
+      CONDA_OVERRIDE_CUDA="${CUDA_VERSION}" CONDA_OVERRIDE_CUDA_ARCH="${CUDA_ARCH}" /bin/bash /tmp/installer.sh -b -p "${DEEPMD_DIR}" ; \
     else \
       /bin/bash /tmp/installer.sh -b -p "${DEEPMD_DIR}" ; \
     fi && \
